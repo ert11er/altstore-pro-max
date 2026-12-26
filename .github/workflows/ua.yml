@@ -1,0 +1,34 @@
+name: Update AltSource
+
+on:
+    workflow_dispatch:
+    schedule:
+        # Runs at minute 0 of every hour
+        - cron: "0 3 * * *"
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.10"
+
+            - name: Install dependencies
+              run: pip install requests
+
+            - name: Generate source JSON
+              run: python scripts/build_source.py
+
+            - name: Commit and push changes
+              uses: stefanzweifel/git-auto-commit-action@v5
+              with:
+                  commit_message: "Update sources"
+                  file_pattern: list.json categories/*.json
